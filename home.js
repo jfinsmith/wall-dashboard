@@ -254,6 +254,12 @@ $('#cam').addEventListener('click', e => {
   const t = e.target.closest('.ct'); if (!t || camList().length < 2) return;
   camSolo = camSolo ? null : t.dataset.cam;
   $('#cam').classList.toggle('solo', !!camSolo); document.querySelectorAll('#cam .ct').forEach(c => c.classList.toggle('big', c.dataset.cam === camSolo));
+  document.querySelectorAll('#cam video.clip').forEach(v => { v.pause(); v.remove(); });
+  if (camSolo && /dining/i.test(t.querySelector('.cname').textContent)) { // enlarged Dining Room plays the saved clip over the live view
+    const v = document.createElement('video'); v.className = 'clip'; v.src = 'media-dr.mp4'; v.playsInline = true; v.style.opacity = 0;
+    v.onplaying = () => { v.style.opacity = 1; }; v.onended = v.onerror = () => v.remove();
+    t.insertBefore(v, t.querySelector('.cname')); v.play().catch(() => { v.muted = true; v.play().catch(() => v.remove()); });
+  }
 });
 
 function renderHome() {
